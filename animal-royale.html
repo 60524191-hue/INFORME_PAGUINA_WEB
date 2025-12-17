@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦁 Animal Royale - Battle Royale</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primary: #FF4655;
+            --color-secondary: #FFD700;
+            --color-success: #00FF41;
+            --color-danger: #FF1744;
+            --color-dark: #1a1a2e;
+            --color-darker: #0f0f1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            overflow: hidden;
+            height: 100vh;
+            color: white;
+        }
+
+        /* Pantalla de Inicio */
+        .lobby-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF4655 0%, #FF8A00 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .lobby-content {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(255, 70, 85, 0.5);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .game-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FFD700, #FF4655, #00FF41);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .lobby-subtitle {
+            font-size: 1.2rem;
+            color: #FFD700;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .character-selection {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .character-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-secondary);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .character-card.selected {
+            border-color: var(--color-success);
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .character-emoji {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .character-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .character-stats {
+            font-size: 0.7rem;
+            color: #FFD700;
+            margin-top: 0.3rem;
+        }
+
+        .btn-start-game {
+            background: linear-gradient(135deg, var(--color-success) 0%, #00CC33 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.4);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .btn-start-game:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn-start-game:disabled {
+            background: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Juego Principal */
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 70, 85, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 65, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+        }
+
+        /* HUD Superior */
+        .game-hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 100;
+        }
+
+        .player-info {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--color-success);
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .player-avatar {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .health-bar {
+            width: 200px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 2px solid #333;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF1744 0%, #FF4655 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .game-stats {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--color-secondary);
+            text-align: right;
+        }
+
+        .stat-item {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            color: var(--color-secondary);
+            margin-right: 10px;
+        }
+
+        /* Zona de Juego */
+        .battle-arena {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 70%;
+            border: 3px solid var(--color-primary);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .player {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            font-size: 3rem;
+            cursor: move;
+            transition: all 0.1s ease;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+        }
+
+        .enemy {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 2.5rem;
+            transition: all 0.3s ease;
+            cursor: crosshair;
+        }
+
+        .enemy:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 15px rgba(255, 70, 85, 0.8));
+        }
+
+        .bullet {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--color-secondary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--color-secondary);
+            pointer-events: none;
+        }
+
+        .damage-text {
+            position: absolute;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--color-danger);
+            pointer-events: none;
+            animation: damageFloat 1s ease-out forwards;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        @keyframes damageFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.5);
+            }
+        }
+
+        .kill-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 70, 85, 0.95);
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            animation: killNotif 1s ease-out forwards;
+            z-index: 200;
+        }
+
+        @keyframes killNotif {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Controles */
+        .game-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--color-primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: var(--color-primary);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--color-primary);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Minimapa -->
+        .minimap {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--color-secondary);
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        .minimap-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .minimap-player {
+            background: var(--color-success);
+            box-shadow: 0 0 5px var(--color-success);
+        }
+
+        .minimap-enemy {
+            background: var(--color-danger);
+            box-shadow: 0 0 5px var(--color-danger);
+        }
+
+        /* Victoria/Derrota */
+        .game-end-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .end-content {
+            text-align: center;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .victory-screen {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+
+        .defeat-screen {
+            background: linear-gradient(135deg, #FF1744 0%, #C62828 100%);
+        }
+
+        .end-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .end-stats {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin: 1.5rem 0;
+        }
+
+        .end-stat {
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+            font-weight: 600;
+        }
+
+        .btn-restart {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .btn-restart:hover {
+            background: white;
+            color: #000;
+            transform: translateY(-3px);
+        }
+
+        /* Efectos de explosión */
+        .explosion {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FFD700 0%, #FF4655 50%, transparent 100%);
+            animation: explode 0.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-logo {
+                font-size: 2.5rem;
+            }
+            
+            .character-selection {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .health-bar {
+                width: 150px;
+            }
+            
+            .battle-arena {
+                width: 95%;
+                height: 60%;
+            }
+        }
+
+        /* Animaciones adicionales */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de Lobby -->
+    <div class="lobby-screen" id="lobbyScreen">
+        <div class="lobby-content">
+            <h1 class="game-logo">🦁 ANIMAL ROYALE</h1>
+            <p class="lobby-subtitle">¡Selecciona tu animal y sobrevive!</p>
+            
+            <div class="character-selection" id="characterSelection">
+                <div class="character-card" data-animal="🦁" data-name="León" data-health="120" data-speed="8">
+                    <div class="character-emoji">🦁</div>
+                    <div class="character-name">León</div>
+                    <div class="character-stats">❤️ 120 | ⚡ 8</div>
+                </div>
+                <div class="character-card" data-animal="🐯" data-name="Tigre" data-health="110" data-speed="10">
+                    <div class="character-emoji">🐯</div>
+                    <div class="character-name">Tigre</div>
+                    <div class="character-stats">❤️ 110 | ⚡ 10</div>
+                </div>
+                <div class="character-card" data-animal="🐻" data-name="Oso" data-health="150" data-speed="6">
+                    <div class="character-emoji">🐻</div>
+                    <div class="character-name">Oso</div>
+                    <div class="character-stats">❤️ 150 | ⚡ 6</div>
+                </div>
+                <div class="character-card" data-animal="🐺" data-name="Lobo" data-health="100" data-speed="12">
+                    <div class="character-emoji">🐺</div>
+                    <div class="character-name">Lobo</div>
+                    <div class="character-stats">❤️ 100 | ⚡ 12</div>
+                </div>
+                <div class="character-card" data-animal="🦊" data-name="Zorro" data-health="90" data-speed="14">
+                    <div class="character-emoji">🦊</div>
+                    <div class="character-name">Zorro</div>
+                    <div class="character-stats">❤️ 90 | ⚡ 14</div>
+                </div>
+                <div class="character-card" data-animal="🐼" data-name="Panda" data-health="130" data-speed="7">
+                    <div class="character-emoji">🐼</div>
+                    <div class="character-name">Panda</div>
+                    <div class="character-stats">❤️ 130 | ⚡ 7</div>
+                </div>
+                <div class="character-card" data-animal="🦘" data-name="Canguro" data-health="95" data-speed="13">
+                    <div class="character-emoji">🦘</div>
+                    <div class="character-name">Canguro</div>
+                    <div class="character-stats">❤️ 95 | ⚡ 13</div>
+                </div>
+                <div class="character-card" data-animal="🦍" data-name="Gorila" data-health="140" data-speed="7">
+                    <div class="character-emoji">🦍</div>
+                    <div class="character-name">Gorila</div>
+                    <div class="character-stats">❤️ 140 | ⚡ 7</div>
+                </div>
+            </div>
+            
+            <button class="btn-start-game" id="btnStartGame" disabled>
+                <i class="fas fa-play me-2"></i>INICIAR BATALLA
+            </button>
+        </div>
+    </div>
+
+    <!-- Juego Principal -->
+    <div class="game-container" id="gameContainer" style="display: none;">
+        <!-- HUD Superior -->
+        <div class="game-hud">
+            <div class="player-info">
+                <div class="player-avatar" id="playerAvatar">🦁</div>
+                <div><strong id="playerName">León</strong></div>
+                <div class="health-bar">
+                    <div class="health-fill" id="healthFill" style="width: 100%;">
+                        <span id="healthText">100/100</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">🎯 Eliminaciones:</span>
+                    <span id="killCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">👥 Enemigos:</span>
+                    <span id="enemyCount">10</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">⏱️ Tiempo:</span>
+                    <span id="gameTime">0:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Arena de Batalla -->
+        <div class="battle-arena" id="battleArena">
+            <div class="player" id="player">🦁</div>
+        </div>
+
+        <!-- Controles -->
+        <div class="game-controls">
+            <button class="control-btn" id="btnShoot" title="Disparar (Click o Espacio)">
+                🎯
+            </button>
+            <button class="control-btn" id="btnReload" title="Recargar (R)">
+                🔄
+            </button>
+        </div>
+
+        <!-- Minimapa -->
+        <div class="minimap" id="minimap"></div>
+    </div>
+
+    <!-- Pantalla de Fin de Juego -->
+    <div class="game-end-screen" id="gameEndScreen">
+        <div class="end-content" id="endContent">
+            <h2 class="end-title" id="endTitle">¡VICTORIA!</h2>
+            <div class="end-stats">
+                <div class="end-stat">🎯 Eliminaciones: <span id="finalKills">0</span></div>
+                <div class="end-stat">⏱️ Tiempo: <span id="finalTime">0:00</span></div>
+                <div class="end-stat">🏆 Posición: <span id="finalPosition">#1</span></div>
+            </div>
+            <button class="btn-restart" onclick="volverAlLobby()">
+                <i class="fas fa-home me-2"></i>Lobby
+            </button>
+            <button class="btn-restart" onclick="reiniciarJuego()">
+                <i class="fas fa-redo me-2"></i>Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript del Juego -->    <script
+>
+        // Variables del juego
+        let juegoActivo = false;
+        let personajeSeleccionado = null;
+        let jugadorStats = {
+            animal: '🦁',
+            nombre: 'León',
+            salud: 100,
+            saludMaxima: 120,
+            velocidad: 8,
+            posX: 50,
+            posY: 50
+        };
+        let enemigos = [];
+        let balas = [];
+        let eliminaciones = 0;
+        let tiempoJuego = 0;
+        let intervaloTiempo = null;
+        let intervaloEnemigos = null;
+        let municion = 30;
+        let recargando = false;
+
+        // Elementos del DOM
+        const lobbyScreen = document.getElementById('lobbyScreen');
+        const gameContainer = document.getElementById('gameContainer');
+        const characterCards = document.querySelectorAll('.character-card');
+        const btnStartGame = document.getElementById('btnStartGame');
+        const player = document.getElementById('player');
+        const battleArena = document.getElementById('battleArena');
+        const healthFill = document.getElementById('healthFill');
+        const healthText = document.getElementById('healthText');
+        const killCount = document.getElementById('killCount');
+        const enemyCount = document.getElementById('enemyCount');
+        const gameTime = document.getElementById('gameTime');
+        const minimap = document.getElementById('minimap');
+        const gameEndScreen = document.getElementById('gameEndScreen');
+        const playerAvatar = document.getElementById('playerAvatar');
+        const playerName = document.getElementById('playerName');
+
+        // Animales enemigos disponibles
+        const enemyAnimals = ['🐊', '🦎', '🐍', '🦂', '🕷️', '🦈', '🐙', '🦑', '🐉', '🦖'];
+
+        // Selección de personaje
+        characterCards.forEach(card => {
+            card.addEventListener('click', function() {
+                characterCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                personajeSeleccionado = {
+                    animal: this.dataset.animal,
+                    nombre: this.dataset.name,
+                    salud: parseInt(this.dataset.health),
+                    velocidad: parseInt(this.dataset.speed)
+                };
+                
+                btnStartGame.disabled = false;
+            });
+        });
+
+        // Iniciar juego
+        btnStartGame.addEventListener('click', iniciarJuego);
+
+        function iniciarJuego() {
+            if (!personajeSeleccionado) return;
+            
+            // Configurar jugador
+            jugadorStats = {
+                animal: personajeSeleccionado.animal,
+                nombre: personajeSeleccionado.nombre,
+                salud: personajeSeleccionado.salud,
+                saludMaxima: personajeSeleccionado.salud,
+                velocidad: personajeSeleccionado.velocidad,
+                posX: 50,
+                posY: 50
+            };
+            
+            // Actualizar UI
+            playerAvatar.textContent = jugadorStats.animal;
+            playerName.textContent = jugadorStats.nombre;
+            player.textContent = jugadorStats.animal;
+            actualizarSalud();
+            
+            // Resetear variables
+            eliminaciones = 0;
+            tiempoJuego = 0;
+            enemigos = [];
+            balas = [];
+            municion = 30;
+            recargando = false;
+            
+            killCount.textContent = '0';
+            gameTime.textContent = '0:00';
+            
+            // Cambiar pantallas
+            lobbyScreen.style.display = 'none';
+            gameContainer.style.display = 'block';
+            juegoActivo = true;
+            
+            // Posicionar jugador
+            player.style.left = '50%';
+            player.style.top = '50%';
+            
+            // Crear enemigos iniciales
+            crearEnemigos(10);
+            
+            // Iniciar temporizador
+            intervaloTiempo = setInterval(() => {
+                tiempoJuego++;
+                const minutos = Math.floor(tiempoJuego / 60);
+                const segundos = tiempoJuego % 60;
+                gameTime.textContent = `${minutos}:${segundos.toString().padStart(2, '0')}`;
+            }, 1000);
+            
+            // Movimiento de enemigos
+            intervaloEnemigos = setInterval(moverEnemigos, 100);
+            
+            // Actualizar minimapa
+            setInterval(actualizarMinimapa, 200);
+        }
+
+        // Crear enemigos
+        function crearEnemigos(cantidad) {
+            for (let i = 0; i < cantidad; i++) {
+                const enemigo = document.createElement('div');
+                enemigo.className = 'enemy';
+                enemigo.textContent = enemyAnimals[Math.floor(Math.random() * enemyAnimals.length)];
+                
+                const posX = Math.random() * 90;
+                const posY = Math.random() * 90;
+                
+                enemigo.style.left = posX + '%';
+                enemigo.style.top = posY + '%';
+                
+                enemigo.dataset.salud = 50 + Math.random() * 50;
+                enemigo.dataset.posX = posX;
+                enemigo.dataset.posY = posY;
+                
+                enemigo.addEventListener('click', function(e) {
+                    dispararAEnemigo(this, e);
+                });
+                
+                battleArena.appendChild(enemigo);
+                enemigos.push(enemigo);
+            }
+            
+            enemyCount.textContent = enemigos.length;
+        }
+
+        // Mover enemigos hacia el jugador
+        function moverEnemigos() {
+            if (!juegoActivo) return;
+            
+            enemigos.forEach(enemigo => {
+                const enemyX = parseFloat(enemigo.dataset.posX);
+                const enemyY = parseFloat(enemigo.dataset.posY);
+                
+                const playerRect = player.getBoundingClientRect();
+                const arenaRect = battleArena.getBoundingClientRect();
+                
+                const playerX = ((playerRect.left - arenaRect.left) / arenaRect.width) * 100;
+                const playerY = ((playerRect.top - arenaRect.top) / arenaRect.height) * 100;
+                
+                const dx = playerX - enemyX;
+                const dy = playerY - enemyY;
+                const distancia = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distancia > 5) {
+                    const velocidad = 0.3;
+                    const newX = enemyX + (dx / distancia) * velocidad;
+                    const newY = enemyY + (dy / distancia) * velocidad;
+                    
+                    enemigo.dataset.posX = newX;
+                    enemigo.dataset.posY = newY;
+                    enemigo.style.left = newX + '%';
+                    enemigo.style.top = newY + '%';
+                } else {
+                    // Enemigo alcanzó al jugador
+                    dañarJugador(10);
+                }
+            });
+        }
+
+        // Disparar a enemigo
+        function dispararAEnemigo(enemigo, evento) {
+            if (!juegoActivo || recargando || municion <= 0) return;
+            
+            evento.stopPropagation();
+            municion--;
+            
+            // Crear bala visual
+            crearBala(enemigo);
+            
+            // Daño al enemigo
+            const saludActual = parseFloat(enemigo.dataset.salud);
+            const daño = 20 + Math.random() * 15;
+            const nuevaSalud = saludActual - daño;
+            
+            // Mostrar daño
+            mostrarDaño(enemigo, Math.floor(daño));
+            
+            if (nuevaSalud <= 0) {
+                // Enemigo eliminado
+                eliminarEnemigo(enemigo);
+            } else {
+                enemigo.dataset.salud = nuevaSalud;
+                // Efecto de golpe
+                enemigo.style.filter = 'drop-shadow(0 0 20px rgba(255, 23, 68, 1))';
+                setTimeout(() => {
+                    enemigo.style.filter = '';
+                }, 200);
+            }
+            
+            // Recargar automáticamente si se acaba la munición
+            if (municion === 0) {
+                recargar();
+            }
+        }
+
+        // Crear efecto de bala
+        function crearBala(objetivo) {
+            const playerRect = player.getBoundingClientRect();
+            const objetivoRect = objetivo.getBoundingClientRect();
+            
+            const bala = document.createElement('div');
+            bala.className = 'bullet';
+            bala.style.left = playerRect.left + playerRect.width / 2 + 'px';
+            bala.style.top = playerRect.top + playerRect.height / 2 + 'px';
+            
+            document.body.appendChild(bala);
+            
+            const dx = objetivoRect.left - playerRect.left;
+            const dy = objetivoRect.top - playerRect.top;
+            
+            setTimeout(() => {
+                bala.style.left = objetivoRect.left + objetivoRect.width / 2 + 'px';
+                bala.style.top = objetivoRect.top + objetivoRect.height / 2 + 'px';
+            }, 10);
+            
+            setTimeout(() => {
+                if (bala.parentNode) {
+                    bala.remove();
+                }
+            }, 300);
+        }
+
+        // Mostrar daño
+        function mostrarDaño(elemento, daño) {
+            const rect = elemento.getBoundingClientRect();
+            const damageText = document.createElement('div');
+            damageText.className = 'damage-text';
+            damageText.textContent = '-' + daño;
+            damageText.style.left = rect.left + rect.width / 2 + 'px';
+            damageText.style.top = rect.top + 'px';
+            
+            document.body.appendChild(damageText);
+            
+            setTimeout(() => {
+                if (damageText.parentNode) {
+                    damageText.remove();
+                }
+            }, 1000);
+        }
+
+        // Eliminar enemigo
+        function eliminarEnemigo(enemigo) {
+            eliminaciones++;
+            killCount.textContent = eliminaciones;
+            
+            // Efecto de explosión
+            const rect = enemigo.getBoundingClientRect();
+            const explosion = document.createElement('div');
+            explosion.className = 'explosion';
+            explosion.style.left = rect.left + 'px';
+            explosion.style.top = rect.top + 'px';
+            document.body.appendChild(explosion);
+            
+            setTimeout(() => {
+                if (explosion.parentNode) {
+                    explosion.remove();
+                }
+            }, 500);
+            
+            // Notificación de eliminación
+            const notif = document.createElement('div');
+            notif.className = 'kill-notification';
+            notif.textContent = '💀 ELIMINACIÓN +100';
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                if (notif.parentNode) {
+                    notif.remove();
+                }
+            }, 1000);
+            
+            // Remover enemigo
+            enemigo.remove();
+            enemigos = enemigos.filter(e => e !== enemigo);
+            enemyCount.textContent = enemigos.length;
+            
+            // Verificar victoria
+            if (enemigos.length === 0) {
+                victoria();
+            }
+        }
+
+        // Dañar jugador
+        function dañarJugador(daño) {
+            jugadorStats.salud = Math.max(0, jugadorStats.salud - daño);
+            actualizarSalud();
+            
+            // Efecto visual
+            player.style.filter = 'drop-shadow(0 0 20px rgba(255, 23, 68, 1))';
+            setTimeout(() => {
+                player.style.filter = '';
+            }, 200);
+            
+            if (jugadorStats.salud <= 0) {
+                derrota();
+            }
+        }
+
+        // Actualizar barra de salud
+        function actualizarSalud() {
+            const porcentaje = (jugadorStats.salud / jugadorStats.saludMaxima) * 100;
+            healthFill.style.width = porcentaje + '%';
+            healthText.textContent = Math.floor(jugadorStats.salud) + '/' + jugadorStats.saludMaxima;
+            
+            if (porcentaje < 30) {
+                healthFill.style.background = 'linear-gradient(90deg, #C62828 0%, #FF1744 100%)';
+            } else if (porcentaje < 60) {
+                healthFill.style.background = 'linear-gradient(90deg, #FF8A00 0%, #FFD700 100%)';
+            } else {
+                healthFill.style.background = 'linear-gradient(90deg, #FF1744 0%, #FF4655 100%)';
+            }
+        }
+
+        // Recargar
+        function recargar() {
+            if (recargando) return;
+            
+            recargando = true;
+            const btnReload = document.getElementById('btnReload');
+            btnReload.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                municion = 30;
+                recargando = false;
+                btnReload.style.opacity = '1';
+            }, 2000);
+        }
+
+        // Actualizar minimapa
+        function actualizarMinimapa() {
+            minimap.innerHTML = '';
+            
+            // Jugador en minimapa
+            const playerDot = document.createElement('div');
+            playerDot.className = 'minimap-dot minimap-player';
+            playerDot.style.left = '50%';
+            playerDot.style.top = '50%';
+            minimap.appendChild(playerDot);
+            
+            // Enemigos en minimapa
+            enemigos.forEach(enemigo => {
+                const enemyDot = document.createElement('div');
+                enemyDot.className = 'minimap-dot minimap-enemy';
+                
+                const x = (parseFloat(enemigo.dataset.posX) / 100) * 150;
+                const y = (parseFloat(enemigo.dataset.posY) / 100) * 150;
+                
+                enemyDot.style.left = x + 'px';
+                enemyDot.style.top = y + 'px';
+                minimap.appendChild(enemyDot);
+            });
+        }
+
+        // Victoria
+        function victoria() {
+            juegoActivo = false;
+            clearInterval(intervaloTiempo);
+            clearInterval(intervaloEnemigos);
+            
+            const endContent = document.getElementById('endContent');
+            endContent.className = 'end-content victory-screen';
+            
+            document.getElementById('endTitle').textContent = '🏆 ¡VICTORIA ROYALE! 🏆';
+            document.getElementById('finalKills').textContent = eliminaciones;
+            document.getElementById('finalTime').textContent = gameTime.textContent;
+            document.getElementById('finalPosition').textContent = '#1';
+            
+            gameEndScreen.style.display = 'flex';
+        }
+
+        // Derrota
+        function derrota() {
+            juegoActivo = false;
+            clearInterval(intervaloTiempo);
+            clearInterval(intervaloEnemigos);
+            
+            const endContent = document.getElementById('endContent');
+            endContent.className = 'end-content defeat-screen';
+            
+            document.getElementById('endTitle').textContent = '💀 ELIMINADO';
+            document.getElementById('finalKills').textContent = eliminaciones;
+            document.getElementById('finalTime').textContent = gameTime.textContent;
+            document.getElementById('finalPosition').textContent = '#' + (enemigos.length + 2);
+            
+            gameEndScreen.style.display = 'flex';
+        }
+
+        // Reiniciar juego
+        function reiniciarJuego() {
+            gameEndScreen.style.display = 'none';
+            
+            // Limpiar enemigos
+            enemigos.forEach(e => e.remove());
+            enemigos = [];
+            
+            // Limpiar balas
+            document.querySelectorAll('.bullet, .damage-text, .explosion, .kill-notification').forEach(el => el.remove());
+            
+            // Reiniciar
+            iniciarJuego();
+        }
+
+        // Volver al lobby
+        function volverAlLobby() {
+            gameEndScreen.style.display = 'none';
+            gameContainer.style.display = 'none';
+            lobbyScreen.style.display = 'flex';
+            
+            // Limpiar
+            clearInterval(intervaloTiempo);
+            clearInterval(intervaloEnemigos);
+            enemigos.forEach(e => e.remove());
+            enemigos = [];
+            document.querySelectorAll('.bullet, .damage-text, .explosion, .kill-notification').forEach(el => el.remove());
+            
+            juegoActivo = false;
+        }
+
+        // Controles de teclado
+        document.addEventListener('keydown', (e) => {
+            if (!juegoActivo) return;
+            
+            if (e.code === 'KeyR') {
+                recargar();
+            }
+        });
+
+        // Movimiento del jugador con mouse
+        battleArena.addEventListener('mousemove', (e) => {
+            if (!juegoActivo) return;
+            
+            const rect = battleArena.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            player.style.left = x + 'px';
+            player.style.top = y + 'px';
+        });
+
+        // Botones de control
+        document.getElementById('btnReload').addEventListener('click', recargar);
+    </script>
+</body>
+</html>

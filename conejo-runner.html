@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐰 Conejo Runner - Juego Infinito</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-cielo: #87CEEB;
+            --color-pasto: #90EE90;
+            --color-conejo: #FFB6C1;
+            --color-zanahoria: #FF8C00;
+            --color-obstaculo: #8B4513;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, var(--color-cielo) 0%, #E0F6FF 100%);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-header {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            text-align: center;
+        }
+
+        .game-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: #FF69B4;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-canvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, transparent 0%, var(--color-pasto) 80%);
+            border-top: 3px solid #228B22;
+        }
+
+        .conejo {
+            position: absolute;
+            bottom: 80px;
+            left: 100px;
+            width: 60px;
+            height: 60px;
+            font-size: 3rem;
+            transition: bottom 0.3s ease;
+            z-index: 10;
+        }
+
+        .conejo.saltando {
+            bottom: 180px;
+            transition: bottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .obstaculo {
+            position: absolute;
+            bottom: 80px;
+            right: -80px;
+            width: 40px;
+            height: 60px;
+            font-size: 2.5rem;
+            animation: moverObstaculo 3s linear infinite;
+        }
+
+        .zanahoria {
+            position: absolute;
+            bottom: 120px;
+            right: -60px;
+            width: 30px;
+            height: 40px;
+            font-size: 2rem;
+            animation: moverZanahoria 4s linear infinite;
+        }
+
+        @keyframes moverObstaculo {
+            from { right: -80px; }
+            to { right: 100vw; }
+        }
+
+        @keyframes moverZanahoria {
+            from { right: -60px; }
+            to { right: 100vw; }
+        }
+
+        .nube {
+            position: absolute;
+            color: white;
+            font-size: 3rem;
+            opacity: 0.8;
+            animation: moverNube 15s linear infinite;
+        }
+
+        .nube:nth-child(1) { top: 10%; animation-delay: 0s; }
+        .nube:nth-child(2) { top: 20%; animation-delay: 5s; }
+        .nube:nth-child(3) { top: 15%; animation-delay: 10s; }
+
+        @keyframes moverNube {
+            from { right: -100px; }
+            to { right: 100vw; }
+        }
+
+        .game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .game-over-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .final-score {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .btn-reiniciar {
+            background: linear-gradient(135deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(50, 205, 50, 0.4);
+        }
+
+        .btn-reiniciar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50, 205, 50, 0.6);
+        }
+
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #87CEEB, #E0F6FF);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .start-content {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .start-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: #FF69B4;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .start-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .btn-iniciar {
+            background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .btn-iniciar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.6);
+        }
+
+        .instrucciones {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .high-score {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(255, 215, 0, 0.9);
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-weight: 600;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Animaciones adicionales */
+        @keyframes saltar {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .conejo.animacion-salto {
+            animation: saltar 0.6s ease-in-out;
+        }
+
+        @keyframes recoger {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.5) rotate(180deg); }
+            100% { transform: scale(0) rotate(360deg); }
+        }
+
+        .zanahoria.recogida {
+            animation: recoger 0.5s ease-in-out;
+        }
+
+        /* Efectos de partículas */
+        .particula {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particula 1s ease-out forwards;
+        }
+
+        @keyframes particula {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-50px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .start-title {
+                font-size: 2.5rem;
+            }
+            
+            .conejo {
+                left: 50px;
+                width: 50px;
+                height: 50px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de Inicio -->
+    <div class="start-screen" id="startScreen">
+        <div class="start-content">
+            <h1 class="start-title">🐰 Conejo Runner</h1>
+            <p class="start-subtitle">¡Ayuda al conejo a saltar obstáculos y recoger zanahorias!</p>
+            <button class="btn-iniciar" onclick="iniciarJuego()">
+                <i class="fas fa-play me-2"></i>Comenzar Juego
+            </button>
+            <div class="instrucciones">
+                <strong>Instrucciones:</strong><br>
+                • Presiona <kbd>ESPACIO</kbd> o <kbd>↑</kbd> para saltar<br>
+                • En móvil: toca la pantalla<br>
+                • Evita los obstáculos 🌳<br>
+                • Recoge zanahorias 🥕 para puntos extra
+            </div>
+        </div>
+    </div>
+
+    <!-- Juego Principal -->
+    <div class="game-container" id="gameContainer">
+        <!-- Header del Juego -->
+        <div class="game-header">
+            <h1 class="game-title">🐰 Conejo Runner</h1>
+            <div class="score-display">
+                Puntuación: <span id="score">0</span>
+            </div>
+        </div>
+
+        <!-- Puntuación Máxima -->
+        <div class="high-score" id="highScore">
+            🏆 Récord: <span id="highScoreValue">0</span>
+        </div>
+
+        <!-- Nubes de Fondo -->
+        <div class="nube">☁️</div>
+        <div class="nube">☁️</div>
+        <div class="nube">☁️</div>
+
+        <!-- Canvas del Juego -->
+        <div class="game-canvas" id="gameCanvas">
+            <!-- Conejo -->
+            <div class="conejo" id="conejo">🐰</div>
+        </div>
+    </div>
+
+    <!-- Modal Game Over -->
+    <div class="game-over-modal" id="gameOverModal">
+        <div class="game-over-content">
+            <h2 class="game-over-title">¡Game Over!</h2>
+            <div class="final-score">
+                Puntuación Final: <span id="finalScore">0</span>
+            </div>
+            <div class="final-score" id="newRecord" style="display: none;">
+                🎉 ¡Nuevo Récord! 🎉
+            </div>
+            <button class="btn-reiniciar" onclick="reiniciarJuego()">
+                <i class="fas fa-redo me-2"></i>Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript del Juego -->
+    <script>
+        // Variables del juego
+        let juegoActivo = false;
+        let puntuacion = 0;
+        let velocidadJuego = 3;
+        let obstaculos = [];
+        let zanahorias = [];
+        let ultimoObstaculo = 0;
+        let ultimaZanahoria = 0;
+        let puntuacionMaxima = localStorage.getItem('conejoRunnerHighScore') || 0;
+
+        // Elementos del DOM
+        const conejo = document.getElementById('conejo');
+        const gameCanvas = document.getElementById('gameCanvas');
+        const scoreElement = document.getElementById('score');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverModal = document.getElementById('gameOverModal');
+        const finalScoreElement = document.getElementById('finalScore');
+        const highScoreElement = document.getElementById('highScoreValue');
+        const newRecordElement = document.getElementById('newRecord');
+
+        // Mostrar puntuación máxima
+        highScoreElement.textContent = puntuacionMaxima;
+
+        // Función para iniciar el juego
+        function iniciarJuego() {
+            startScreen.style.display = 'none';
+            juegoActivo = true;
+            puntuacion = 0;
+            velocidadJuego = 3;
+            obstaculos = [];
+            zanahorias = [];
+            ultimoObstaculo = 0;
+            ultimaZanahoria = 0;
+            
+            // Limpiar obstáculos y zanahorias existentes
+            document.querySelectorAll('.obstaculo, .zanahoria').forEach(el => el.remove());
+            
+            // Iniciar el bucle del juego
+            gameLoop();
+        }
+
+        // Función principal del juego
+        function gameLoop() {
+            if (!juegoActivo) return;
+
+            // Actualizar puntuación
+            puntuacion += 1;
+            scoreElement.textContent = puntuacion;
+
+            // Aumentar velocidad gradualmente
+            if (puntuacion % 500 === 0) {
+                velocidadJuego += 0.5;
+            }
+
+            // Crear obstáculos
+            if (Date.now() - ultimoObstaculo > 2000 + Math.random() * 2000) {
+                crearObstaculo();
+                ultimoObstaculo = Date.now();
+            }
+
+            // Crear zanahorias
+            if (Date.now() - ultimaZanahoria > 3000 + Math.random() * 3000) {
+                crearZanahoria();
+                ultimaZanahoria = Date.now();
+            }
+
+            // Mover y verificar colisiones
+            moverElementos();
+            verificarColisiones();
+
+            // Continuar el bucle
+            setTimeout(gameLoop, 50);
+        }
+
+        // Crear obstáculo
+        function crearObstaculo() {
+            const obstaculo = document.createElement('div');
+            obstaculo.className = 'obstaculo';
+            obstaculo.innerHTML = '🌳';
+            obstaculo.style.animationDuration = (3 / velocidadJuego) + 's';
+            gameCanvas.appendChild(obstaculo);
+            obstaculos.push(obstaculo);
+
+            // Eliminar obstáculo después de que pase
+            setTimeout(() => {
+                if (obstaculo.parentNode) {
+                    obstaculo.remove();
+                    obstaculos = obstaculos.filter(obs => obs !== obstaculo);
+                }
+            }, (3000 / velocidadJuego) + 1000);
+        }
+
+        // Crear zanahoria
+        function crearZanahoria() {
+            const zanahoria = document.createElement('div');
+            zanahoria.className = 'zanahoria';
+            zanahoria.innerHTML = '🥕';
+            zanahoria.style.animationDuration = (4 / velocidadJuego) + 's';
+            gameCanvas.appendChild(zanahoria);
+            zanahorias.push(zanahoria);
+
+            // Eliminar zanahoria después de que pase
+            setTimeout(() => {
+                if (zanahoria.parentNode) {
+                    zanahoria.remove();
+                    zanahorias = zanahorias.filter(zan => zan !== zanahoria);
+                }
+            }, (4000 / velocidadJuego) + 1000);
+        }
+
+        // Mover elementos
+        function moverElementos() {
+            // Los elementos se mueven con CSS animations
+            // Esta función podría usarse para lógica adicional si es necesario
+        }
+
+        // Verificar colisiones
+        function verificarColisiones() {
+            const conejoRect = conejo.getBoundingClientRect();
+
+            // Verificar colisión con obstáculos
+            obstaculos.forEach(obstaculo => {
+                const obstaculoRect = obstaculo.getBoundingClientRect();
+                if (hayColision(conejoRect, obstaculoRect)) {
+                    gameOver();
+                }
+            });
+
+            // Verificar colisión con zanahorias
+            zanahorias.forEach((zanahoria, index) => {
+                const zanahoriaRect = zanahoria.getBoundingClientRect();
+                if (hayColision(conejoRect, zanahoriaRect)) {
+                    // Recoger zanahoria
+                    puntuacion += 50;
+                    scoreElement.textContent = puntuacion;
+                    
+                    // Efecto visual
+                    zanahoria.classList.add('recogida');
+                    crearParticulas(zanahoriaRect.left, zanahoriaRect.top);
+                    
+                    // Eliminar zanahoria
+                    setTimeout(() => {
+                        if (zanahoria.parentNode) {
+                            zanahoria.remove();
+                        }
+                    }, 500);
+                    
+                    zanahorias.splice(index, 1);
+                }
+            });
+        }
+
+        // Detectar colisión entre dos elementos
+        function hayColision(rect1, rect2) {
+            return !(rect1.right < rect2.left || 
+                    rect1.left > rect2.right || 
+                    rect1.bottom < rect2.top || 
+                    rect1.top > rect2.bottom);
+        }
+
+        // Crear efecto de partículas
+        function crearParticulas(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const particula = document.createElement('div');
+                particula.className = 'particula';
+                particula.style.left = x + Math.random() * 20 + 'px';
+                particula.style.top = y + Math.random() * 20 + 'px';
+                document.body.appendChild(particula);
+
+                setTimeout(() => {
+                    if (particula.parentNode) {
+                        particula.remove();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Función de salto
+        function saltar() {
+            if (!juegoActivo) return;
+            
+            conejo.classList.add('saltando', 'animacion-salto');
+            
+            setTimeout(() => {
+                conejo.classList.remove('saltando', 'animacion-salto');
+            }, 600);
+        }
+
+        // Game Over
+        function gameOver() {
+            juegoActivo = false;
+            
+            // Verificar si es un nuevo récord
+            if (puntuacion > puntuacionMaxima) {
+                puntuacionMaxima = puntuacion;
+                localStorage.setItem('conejoRunnerHighScore', puntuacionMaxima);
+                highScoreElement.textContent = puntuacionMaxima;
+                newRecordElement.style.display = 'block';
+            } else {
+                newRecordElement.style.display = 'none';
+            }
+            
+            finalScoreElement.textContent = puntuacion;
+            gameOverModal.style.display = 'flex';
+        }
+
+        // Reiniciar juego
+        function reiniciarJuego() {
+            gameOverModal.style.display = 'none ';
+            
+            // Limpiar elementos
+            document.querySelectorAll('.obstaculo, .zanahoria, .particula').forEach(el => el.remove());
+            
+            // Reiniciar variables
+            obstaculos = [];
+            zanahorias = [];
+            
+            // Iniciar nuevo juego
+            iniciarJuego();
+        }
+
+        // Event listeners para controles
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                saltar();
+            }
+        });
+
+        // Control táctil para móviles
+        document.addEventListener('touchstart', (e) => {
+            if (juegoActivo) {
+                e.preventDefault();
+                saltar();
+            }
+        });
+
+        // Prevenir scroll en móviles
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>  
